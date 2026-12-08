@@ -179,7 +179,7 @@
   <!-- LOGIN -->
   <div class="screen active" id="screen-login" style="background: white; justify-content: center; align-items: center; padding: 20px;">
     <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" alt="Unico Campania" style="width: 70%; max-width: 220px; margin-bottom: 40px;">
-    <input type="text" id="user" value="roberto carlucci" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
+    <input type="text" id="user" value="pasquale loredo" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
     <input type="password" id="pass" value="password" placeholder="Password" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 16px; background: #f9f9f9;">
     <button onclick="doLogin()" style="width: 85%; padding: 16px; border-radius: 12px; background: var(--primary); color: white; font-weight: 700; font-size: 16px; border: none;">Accedi</button>
   </div>
@@ -252,7 +252,7 @@
       <div class="profile-header">
         <div class="avatar" id="prof-avatar">RC</div>
         <div class="profile-info">
-          <h2 id="prof-name">roberto carlucci</h2>
+          <h2 id="prof-name">pasquale loredo</h2>
           <span>👤 I tuoi dati</span>
         </div>
       </div>
@@ -515,7 +515,7 @@
   }
 
   function doLogin() {
-    const nameInput = document.getElementById('user').value.trim() || "roberto carlucci";
+    const nameInput = document.getElementById('user').value.trim() || "pasquale loredo";
     const nameFormatted = nameInput.toLowerCase();
     document.getElementById('prof-name').innerText = nameFormatted;
     
