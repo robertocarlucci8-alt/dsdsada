@@ -3,277 +3,724 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Ticket Digitale</title>
+<title>Unico Campania</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
   :root {
-    --safe-area-top: env(safe-area-inset-top, 20px);
-    --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+    --primary: #002B5C;
+    --primary-light: #e6f0fa;
+    --accent: #4caf50;
+    --bg: #f5f7fa;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --border: #e0e4e8;
+    --safe-top: env(safe-area-inset-top, 20px);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
   }
 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: #000;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; user-select: none;
   }
 
-  .phone-container {
-    background-color: #4caf50;
-    width: 100%;
-    max-width: 440px; /* Larghezza massima per iPhone 16 Pro Max */
-    height: 100dvh; /* Altezza dinamica del dispositivo */
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+  .app-container {
+    background-color: var(--bg); width: 100%; max-width: 430px; height: 100dvh;
+    position: relative; display: flex; flex-direction: column; box-shadow: 0 0 50px rgba(0,0,0,0.5); overflow: hidden;
   }
 
-  /* --- LOGIN SCREEN --- */
-  #login-screen {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    flex: 1;
-    background-color: white;
-    padding: 20px;
-    padding-top: var(--safe-area-top);
+  .screen { display: none; flex-direction: column; height: 100%; width: 100%; position: absolute; top: 0; left: 0; background: var(--bg); }
+  .screen.active { display: flex; }
+
+  /* HEADER */
+  .app-header {
+    background-color: white; padding: calc(var(--safe-top) + 10px) 20px 15px 20px;
+    display: flex; align-items: center; justify-content: center; z-index: 10; border-bottom: 1px solid transparent;
+  }
+  .app-header h1 { font-size: 18px; font-weight: 700; color: var(--primary); margin: 0; }
+  .app-header .back-btn { position: absolute; left: 20px; font-size: 24px; color: var(--primary); cursor: pointer; }
+
+  /* CONTENT AREA */
+  .content { flex: 1; overflow-y: auto; padding-bottom: 80px; -webkit-overflow-scrolling: touch; }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 75px;
+    background: white; display: flex; justify-content: space-around; align-items: center;
+    padding-bottom: var(--safe-bottom); border-top: 1px solid var(--border); z-index: 50;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #888; font-size: 10px; font-weight: 600; cursor: pointer; width: 20%;
+  }
+  .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active svg { stroke: var(--primary); fill: var(--primary-light); }
+
+  /* TAB ESPLORA */
+  #tab-esplora { padding-bottom: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  #map { flex: 1; width: 100%; z-index: 1; background: #e3f0e6; }
+  .map-overlay-bottom {
+    position: absolute; bottom: 75px; left: 0; right: 0; background: white;
+    border-radius: 20px 20px 0 0; padding: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
+  }
+  .map-search {
+    position: absolute; top: 20px; left: 20px; right: 20px; background: white;
+    border-radius: 30px; padding: 12px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #333; z-index: 10;
   }
 
-  .login-header-img {
-    width: 85%;
-    max-width: 320px;
-    margin-bottom: 50px;
-    object-fit: contain;
-  }
+  /* TAB ACQUISTA */
+  .city-selector { background: #edf1f4; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; }
+  .city-selector span.link { color: var(--primary); text-decoration: underline; font-size: 14px; }
+  .section-title { font-size: 13px; font-weight: 800; color: #333; margin: 20px 20px 10px 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  
+  .card { background: white; border-radius: 12px; border: 1px solid var(--border); margin: 0 20px 15px 20px; padding: 20px; }
+  .card h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0 0 10px 0; }
+  .card-logo { height: 28px; margin-bottom: 15px; object-fit: contain; }
+  .btn-primary { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 0 20px 15px 20px; }
+  .grid-item { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; }
+  .grid-item svg { width: 40px; height: 40px; margin-bottom: 10px; stroke: var(--primary); }
+  .grid-item span { font-size: 14px; font-weight: 600; }
+  .badge-new { position: absolute; top: -10px; right: -10px; background: #ffc107; color: #000; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 10px; transform: rotate(5deg); }
 
-  .input-group { width: 100%; margin-bottom: 20px; text-align: center; }
-  .input-group input {
-    width: 90%;
-    padding: 18px;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    font-size: 17px;
-    background-color: #f9f9f9;
-    -webkit-appearance: none;
-    outline: none;
-  }
+  /* TAB I MIEI TICKET */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: white; }
+  .tab { flex: 1; text-align: center; padding: 15px 0; font-size: 14px; font-weight: 700; color: #888; cursor: pointer; }
+  .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
+  .empty-state img { width: 70%; max-width: 250px; margin-bottom: 20px; }
+  .empty-state h3 { font-size: 16px; margin: 0 0 10px 0; }
+  .empty-state p { font-size: 15px; color: var(--primary); font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .ticket-card-list { background: white; border-radius: 12px; margin: 15px 20px; padding: 20px; border-left: 4px solid var(--primary); box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer; }
+  .ticket-card-list h3 { margin: 0 0 5px 0; font-size: 15px; color: var(--primary); }
+  .ticket-card-list p { margin: 0; font-size: 13px; color: var(--text-muted); }
 
-  .login-btn {
-    background-color: #4caf50;
-    color: white;
-    border: none;
-    padding: 18px;
-    width: 90%;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 10px;
-    transition: opacity 0.2s;
-  }
+  /* TAB PROFILO */
+  .profile-header { display: flex; align-items: center; padding: 20px; background: white; margin-bottom: 15px; }
+  .avatar { width: 70px; height: 70px; border-radius: 50%; background: #f0f0f0; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: 600; color: var(--text-muted); border: 1px solid #ccc; margin-right: 20px; text-transform: uppercase; }
+  .profile-info h2 { margin: 0 0 5px 0; font-size: 18px; font-weight: 700; }
+  .profile-info span { font-size: 13px; color: var(--primary); font-weight: 600; }
+  .settings-group { background: white; border: 1px solid var(--border); border-radius: 12px; margin: 0 20px 20px 20px; overflow: hidden; }
+  .settings-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; color: #333; }
+  .settings-item:last-child { border-bottom: none; }
+  .settings-item svg { width: 24px; height: 24px; stroke: var(--primary); margin-right: 15px; }
+  .settings-item .arrow { margin-left: auto; color: #ccc; }
 
-  /* --- TICKET SCREEN --- */
-  #ticket-screen { 
-    display: none; 
-    flex: 1;
-    overflow-y: auto;
-    padding-top: var(--safe-area-top);
-    padding-bottom: var(--safe-area-bottom);
-  }
+  /* OVERLAYS (Bottom Sheets & Fullscreens) */
+  .overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); display: none; flex-direction: column; z-index: 100; }
+  .overlay.active { display: flex; }
+  
+  /* Full Overlay (Ticket & Nexi) */
+  .overlay.fullscreen { background: white; }
+  .ticket-card { background-color: white; margin: 15px; border-radius: 18px; padding: 22px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; overflow-y: auto; }
+  .qr-section { background-color: #f8fafb; border-radius: 15px; padding: 20px; border: 1px solid #edf1f2; text-align: center; margin: 15px 0; position: relative; }
+  #qrcode-container { display: flex; justify-content: center; align-items: center; height: 220px; }
+  .status-box { background-color: var(--accent); color: white; padding: 16px; border-radius: 15px; font-size: 14px; line-height: 1.6; }
 
-  .header {
-    color: white;
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-    font-size: 19px;
-  }
+  .nexi-container { background: white; flex: 1; display: flex; flex-direction: column; padding: 30px; }
+  .nexi-logo-img { height: 40px; object-fit: contain; margin-bottom: 30px; align-self: center; }
+  .card-form { background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #eee; margin-bottom: 30px; }
+  .card-form input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-bottom: 15px; }
 
-  .ticket-card {
-    background-color: white;
-    margin: 10px 15px 30px 15px;
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  }
+  /* Bottom Sheets (Riepilogo e Pagamento) */
+  .overlay.sheet { background: rgba(0,0,0,0.5); justify-content: flex-end; }
+  .sheet-content { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: 20px; max-height: 90%; display: flex; flex-direction: column; position: relative; }
+  .sheet-header { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 20px; }
+  .sheet-header h2 { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0; }
+  .sheet-close { position: absolute; left: 0; font-size: 24px; color: var(--primary); cursor: pointer; }
+  .sheet-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #eee; }
+  .total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-bottom: 15px; }
+  .btn-confirm { background: var(--primary); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-  .custom-logo-container {
-    width: 100%;
-    margin-bottom: 15px;
-  }
+  /* Riepilogo Specifiche */
+  .receipt-card { border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .receipt-card h3 { margin: 0 0 5px 0; font-size: 16px; font-weight: 800; text-transform: uppercase; }
+  .receipt-card p { margin: 0 0 15px 0; font-size: 13px; color: #666; }
+  .quantity-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; margin-bottom: 15px; }
+  .qty-selector { display: flex; align-items: center; background: #f0f0f0; border-radius: 8px; padding: 5px; }
+  .qty-btn { background: none; border: none; font-size: 20px; width: 30px; cursor: pointer; color: #333; }
+  .qty-val { width: 40px; text-align: center; font-weight: 700; font-size: 16px; background: white; border-radius: 4px; padding: 5px 0; margin: 0 5px; }
+  .info-box { background: #e6f0fa; border: 1px solid #cce0f5; border-radius: 8px; padding: 12px; font-size: 13px; color: var(--primary); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
+  .receipt-footer { background: #f8f9fa; padding: 15px 20px; margin: 0 -20px -20px -20px; border-radius: 0 0 12px 12px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; }
+  .details-toggle { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-top: 15px; cursor: pointer; }
 
-  .custom-logo {
-    max-width: 140px;
-    max-height: 45px;
-    object-fit: contain;
-  }
+  /* Metodi Pagamento Specifiche */
+  .method-section { margin-bottom: 25px; }
+  .method-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .method-title a { color: var(--primary); font-size: 13px; text-decoration: underline; }
+  .method-item { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 12px; padding: 15px; margin-bottom: 10px; cursor: pointer; }
+  .method-item.active { border-color: #003cff; background: #f0f5ff; }
+  .method-item img { width: 40px; height: auto; margin-right: 15px; object-fit: contain; }
+  .method-item span { font-weight: 700; font-size: 15px; flex: 1; }
+  .radio-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; display: flex; justify-content: center; align-items: center; }
+  .method-item.active .radio-circle { border-color: #003cff; }
+  .method-item.active .radio-circle::after { content: ''; width: 10px; height: 10px; background: #003cff; border-radius: 50%; }
+  .wallet-card { border: 1px solid #ddd; border-radius: 12px; padding: 15px; display: flex; align-items: center; margin-bottom: 10px; }
+  .wallet-icon { font-size: 24px; margin-right: 15px; color: #888; }
+  .wallet-info { flex: 1; font-size: 13px; }
+  .wallet-info b { color: red; }
 
-  .qr-section {
-    background-color: #f8fafb;
-    border-radius: 15px;
-    padding: 20px;
-    border: 1px solid #edf1f2;
-    text-align: center;
-    margin: 20px 0;
-  }
-
-  .qr-header { 
-    display: flex; 
-    justify-content: space-between; 
-    font-weight: 700; 
-    font-size: 14px; 
-    color: #333;
-    margin-bottom: 15px;
-  }
-
-  .qr-code-img { 
-    width: 220px; 
-    height: 220px; 
-    margin: 5px 0 15px 0; 
-  }
-
-  .qr-footer { 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    font-size: 16px; 
-    font-weight: 700; 
-    color: #1a1a1a;
-  }
-
-  .lock-container { display: flex; align-items: center; gap: 6px; }
-  .lock-icon { width: 20px; height: auto; }
-
-  .status-box {
-    background-color: #4caf50;
-    color: white;
-    padding: 18px;
-    border-radius: 15px;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  .emission-info { 
-    font-size: 13px; 
-    color: #444; 
-    margin-top: 20px; 
-    padding: 0 5px;
-    line-height: 1.5; 
-  }
-
-  strong { font-weight: 700; }
+  /* LOADER */
+  .loader-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: white; display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 300; }
+  .loader { border: 4px solid #f3f3f3; border-top: 4px solid #003cff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .leaflet-container { z-index: 1; }
 </style>
 </head>
 <body>
 
-<div class="phone-container">
-  
-  <div id="login-screen">
-    <img src="https://i.ibb.co/VWhGkkhG/image-1.png" alt="Header Login" class="login-header-img">
-    <div class="input-group"><input type="text" id="username" placeholder="Username" spellcheck="false"></div>
-    <div class="input-group"><input type="password" id="password" placeholder="Password"></div>
-    <button class="login-btn" onclick="checkLogin()">Accedi</button>
+<div class="app-container" id="app">
+
+  <!-- LOGIN -->
+  <div class="screen active" id="screen-login" style="background: white; justify-content: center; align-items: center; padding: 20px;">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" alt="Unico Campania" style="width: 70%; max-width: 220px; margin-bottom: 40px;">
+    <input type="text" id="user" value="roberto carlucci" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
+    <input type="password" id="pass" value="password" placeholder="Password" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 16px; background: #f9f9f9;">
+    <button onclick="doLogin()" style="width: 85%; padding: 16px; border-radius: 12px; background: var(--primary); color: white; font-weight: 700; font-size: 16px; border: none;">Accedi</button>
   </div>
 
-  <div id="ticket-screen">
-    <div class="header">
-      <div style="font-size: 24px; cursor: pointer; padding-right: 20px;" onclick="location.reload()">‹</div>
-      <div style="flex-grow:1; text-align:center; margin-right:44px;">Ticket attivo</div>
+  <!-- APP -->
+  <div class="screen" id="screen-app" style="padding-bottom: 0;">
+    
+    <!-- ESPLORA -->
+    <div class="content active" id="tab-esplora">
+      <div id="map"></div>
+      <div class="map-search"><span>🔍 Cerca</span><span style="color: var(--primary);">⚲ Pianifica</span></div>
+      <div class="map-overlay-bottom">
+        <h3 style="margin: 0 0 15px 0; font-size: 15px; font-weight: 600;">Posizione rilevata</h3>
+        <p style="margin: 0 0 15px 0; font-weight: 700; font-size: 14px;">Oppure, scegli una città:</p>
+        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: 15px;">Acerra (NA)</div>
+        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: 15px;">Afragola (NA)</div>
+      </div>
     </div>
 
-    <div class="ticket-card">
-      <div class="custom-logo-container">
-        <img src="https://i.ibb.co/VWhGkkhG/image-1.png" alt="Logo" class="custom-logo">
+    <!-- ACQUISTA -->
+    <div class="content" id="tab-acquista" style="display: none;">
+      <div class="app-header"><h1>Acquista</h1></div>
+      <div class="city-selector"><span>Acerra</span><span class="link">Cambia città</span></div>
+      
+      <div class="section-title">Suggeriti per te</div>
+      <div class="card" onclick="openReceipt('URB. NAPOLI - ORARIO INTEGRATO', '1.90')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/AIR_Campania_logo.svg/512px-AIR_Campania_logo.svg.png" class="card-logo" alt="Air Campania">
+        <h3>AIRCAMPANIA - NA 6 CORSA SINGOLA AZIENDALE</h3>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+        <button class="btn-primary">Acquista</button>
       </div>
 
-      <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #1a1a1a;">URB. NAPOLI - ORARIO INTEGRATO</div>
-      <div style="font-size: 12px; color: #555; line-height: 1.4; margin-bottom: 10px;">
-        **Per l'intervista sul Maas4Naples clicca <u>qui</u>** Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI. Consente un solo spostamento su ogni linea ferroviaria.
+      <div class="section-title">Servizi in città</div>
+      <div class="grid-2">
+        <div class="grid-item">
+          <svg viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>
+          <span>Trasporto pubblico</span>
+        </div>
+        <div class="grid-item">
+          <div class="badge-new">Novità</div>
+          <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+          <span>Taxi</span>
+        </div>
       </div>
 
-      <div class="qr-section">
-        <div class="qr-header"><span>Controllo e validazione</span> <span style="font-size: 18px;">⌄</span></div>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://www.youtube.com/watch?v=An4no6D29V8" class="qr-code-img">
-        <div class="qr-footer">
-          <span id="currentTime">--:--:--</span>
-          <div class="lock-container">
-            <img src="https://i.ibb.co/Q3G9MqMP/icons8-lock-50.png" alt="Lucchetto" class="lock-icon">
-            <span id="randomCode">---</span>
+      <div class="section-title">Organizza un viaggio</div>
+      <div class="card" style="display: flex; align-items: center;">
+        <svg viewBox="0 0 24 24" style="width: 30px; margin-right: 15px; stroke: var(--primary); fill: none;"><path d="M4 15.5c0 1.38 1.12 2.5 2.5 2.5h11c1.38 0 2.5-1.12 2.5-2.5V6c0-1.66-1.34-3-3-3H7C5.34 3 4 4.34 4 6v9.5zM12 2c2.76 0 5 2.24 5 5s-2.24 5-5 5-5-2.24-5-5 2.24-5 5-5z"/></svg>
+        <span style="font-weight: 600; font-size: 15px;">Treni</span>
+      </div>
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 600; font-size: 15px;">Confronta le soluzioni di viaggio</span>
+        <span style="color: var(--primary); font-size: 20px;">›</span>
+      </div>
+    </div>
+
+    <!-- I MIEI TICKET -->
+    <div class="content" id="tab-ticket" style="display: none; background: white;">
+      <div class="app-header"><h1>I miei ticket</h1></div>
+      <div class="tabs">
+        <div class="tab active">DISPONIBILI</div>
+        <div class="tab" style="color: #ccc;">SCADUTI</div>
+      </div>
+      <div id="tickets-list"></div>
+    </div>
+
+    <!-- PROFILO -->
+    <div class="content" id="tab-profilo" style="display: none;">
+      <div class="app-header"><h1>Profilo</h1></div>
+      <div class="profile-header">
+        <div class="avatar" id="prof-avatar">RC</div>
+        <div class="profile-info">
+          <h2 id="prof-name">roberto carlucci</h2>
+          <span>👤 I tuoi dati</span>
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-item" style="background: #f8f9fa;">
+          <svg viewBox="0 0 24 24"><path d="M21 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H3V6h18v12zM8 11h8v2H8z"/></svg>
+          <div style="flex: 1;">
+            <span style="font-size: 12px; font-weight: normal; color: #666;">Borsellino Unico Campania</span>
+            <div style="font-weight: 800; font-size: 16px;">€ 0,00</div>
+          </div>
+          <span class="link">Ricarica ›</span>
+        </div>
+      </div>
+      <div class="section-title" style="margin-left: 20px;">SERVIZI</div>
+      <div class="settings-group">
+        <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg> Preferenze parcheggio <span class="arrow">›</span></div>
+        <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg> Tesserе trasporto <span class="arrow">›</span></div>
+      </div>
+      <div class="section-title" style="margin-left: 20px;">GESTIONE</div>
+      <div class="settings-group">
+        <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> I miei preferiti <span class="arrow">›</span></div>
+        <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg> Metodi di pagamento <span class="arrow">›</span></div>
+        <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg> Lista movimenti <span class="arrow">›</span></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="switchTab('tab-esplora', this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Esplora
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-acquista', this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9h18v10c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V9zm0-2V4c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v3H3z"/></svg>
+        Acquista
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-ticket', this)">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 12H7v-2h8v2zm0-4H7v-2h8v2z"/></svg>
+        I miei ticket
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-veicoli', this)">
+        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+        Veicoli
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-profilo', this)">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Profilo
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY RIEPILOGO -->
+  <div class="overlay sheet" id="overlay-riepilogo">
+    <div class="sheet-content">
+      <div class="sheet-header">
+        <div class="sheet-close" onclick="closeRiepilogo()">‹</div>
+        <h2>Riepilogo</h2>
+      </div>
+      
+      <div class="receipt-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" style="height: 30px; margin-bottom: 15px;">
+        <h3 id="rip-title">URB. NAPOLI - ORARIO INTEGRATO</h3>
+        <p>Valido 90 minuti</p>
+        <p>Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI. Consente un solo spostamento su ogni linea ferroviaria.</p>
+        
+        <div class="quantity-row">
+          <span>🎟 Quantità</span>
+          <div class="qty-selector">
+            <button class="qty-btn" onclick="updateQty(-1)">−</button>
+            <div class="qty-val" id="qty-val">1</div>
+            <button class="qty-btn" onclick="updateQty(1)">+</button>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <span>ℹ</span>
+          <div>Il titolo deve essere attivato appena prima di salire a bordo o di attraversare i tornelli</div>
+        </div>
+
+        <div class="receipt-footer">
+          <span>Costo</span>
+          <span id="rip-cost">1,90 €</span>
+        </div>
+      </div>
+
+      <div class="details-toggle">
+        <span>Dettagli</span>
+        <span>⌄</span>
+      </div>
+
+      <div class="sheet-footer">
+        <div class="total-row">
+          <span>Totale</span>
+          <span id="rip-total">1,90 €</span>
+        </div>
+        <button class="btn-confirm" onclick="openPagamento()">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY METODI DI PAGAMENTO -->
+  <div class="overlay sheet" id="overlay-pagamento">
+    <div class="sheet-content">
+      <div class="sheet-header">
+        <div class="sheet-close" onclick="closePagamento()">⌄</div>
+        <h2>Modalità di pagamento</h2>
+      </div>
+      
+      <div style="overflow-y: auto; flex: 1; padding-bottom: 10px;">
+        <div class="method-section">
+          <div class="method-title">
+            <span>Borsellino</span>
+            <a href="#">Ricarica ›</a>
+          </div>
+          <div class="wallet-card" style="opacity: 0.5;">
+            <svg viewBox="0 0 24 24" style="width:30px; height:30px; stroke:var(--primary); margin-right:15px; fill:none; stroke-width:2;"><path d="M21 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H3V6h18v12zM8 11h8v2H8z"/></svg>
+            <div class="wallet-info">
+              <b>Credito residuo</b><br>
+              <span style="color:red;">Il credito residuo non è sufficiente per completare l'operazione. Ricarica prima di poter continuare.</span>
+            </div>
+            <div style="font-weight:800; color:#ccc;">0,00 € ⊖</div>
+          </div>
+        </div>
+
+        <div class="method-title">Altri metodi di pagamento</div>
+        
+        <div class="method-item active" onclick="selectMethod('carta', this)">
+          <svg viewBox="0 0 24 24" style="width:30px; height:30px; stroke:var(--primary); margin-right:15px; fill:none; stroke-width:2;"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+          <span>Carta di credito/debito</span>
+          <div class="radio-circle"></div>
+        </div>
+
+        <div class="method-item" onclick="selectMethod('postepay', this)">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/PostePay_logo.svg/512px-PostePay_logo.svg.png" alt="PostePay">
+          <span>PostePay</span>
+          <div class="radio-circle"></div>
+        </div>
+
+        <div class="method-item" onclick="selectMethod('satispay', this)">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Satispay_logo.svg/512px-Satispay_logo.svg.png" alt="Satispay" style="width:30px;">
+          <span>Satispay</span>
+          <div class="radio-circle"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <div class="total-row">
+          <span>Totale</span>
+          <span id="pay-total-method">1,90 €</span>
+        </div>
+        <button class="btn-confirm" onclick="openNexi()">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY NEXI -->
+  <div class="overlay fullscreen" id="overlay-nexi">
+    <div class="app-header" style="background: white;"><div class="back-btn" onclick="closeNexi()">‹</div></div>
+    <div class="nexi-container">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Nexi_logo.svg/512px-Nexi_logo.svg.png" class="nexi-logo-img" alt="Nexi">
+      <div style="text-align: center; font-size: 14px; color: #666; margin-bottom: 30px;">Pagamento sicuro</div>
+      
+      <div class="card-form">
+        <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Numero Carta</label>
+        <input type="text" value="4242 4242 4242 4242" readonly>
+        <div style="display: flex; gap: 15px;">
+          <div style="flex: 1;">
+            <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Scadenza</label>
+            <input type="text" value="12/26" readonly>
+          </div>
+          <div style="flex: 1;">
+            <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">CVV</label>
+            <input type="text" value="123" readonly>
           </div>
         </div>
       </div>
 
-      <div class="status-box">
-        Da <strong>NAPOLI</strong> a <strong>NAPOLI</strong><br>
-        Tempo restante: <strong id="timeLeft">1 h 30 min</strong><br>
-        Attivato il: <strong id="activationDate">--/--/---- - --:--</strong>
+      <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 20px;">
+        <span>Totale:</span>
+        <span>€ <span id="nexi-amount">1,90</span></span>
       </div>
 
-      <div class="emission-info">
-        Emesso il:<br>
-        <strong id="emissionDate">--/--/---- - --:--</strong>
+      <button onclick="processPayment()" style="background: #2D32AA; color: white; border: none; padding: 18px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 600;">Paga ora</button>
+    </div>
+  </div>
+
+  <!-- OVERLAY DETTAGLIO BIGLIETTO -->
+  <div class="overlay fullscreen" id="overlay-ticket" style="background: var(--accent);">
+    <div class="app-header" style="background: var(--accent); border: none;">
+      <div class="back-btn" style="color: white;" onclick="closeTicket()">‹</div>
+      <h1 style="color: white; font-size: 18px;">Ticket attivo</h1>
+    </div>
+    <div class="ticket-card">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" style="max-width: 130px; margin-bottom: 15px;">
+      <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px;" id="ov-title">URB. NAPOLI - ORARIO INTEGRATO</div>
+      <div style="font-size: 11.5px; color: #555; line-height: 1.4; margin-bottom: 15px;">
+        **Per l'intervista sul Maas4Naples clicca <u>qui</u>** Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI.
+      </div>
+      <div class="qr-section" id="qr-box">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 10px;">
+          <span>Controllo e validazione</span> <span>⌄</span>
+        </div>
+        <div id="qrcode-container"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-top: 15px;">
+          <span id="ov-time">--:--:--</span>
+          <span>🔒 <span id="ov-code">---</span></span>
+        </div>
+      </div>
+      <div class="status-box">
+        Da <strong>NAPOLI</strong> a <strong>NAPOLI</strong><br>
+        Tempo restante: <strong id="ov-left">-- min</strong><br>
+        Attivato il: <strong id="ov-date">--/--/---- - --:--</strong>
       </div>
     </div>
   </div>
 
+  <!-- LOADER -->
+  <div class="loader-overlay" id="loader">
+    <div class="loader" id="ldr"></div>
+    <div id="ldr-text" style="font-size: 16px; font-weight: 700;">Elaborazione in corso...</div>
+    <div id="ldr-check" style="font-size: 40px; color: #4caf50; display: none;">✓</div>
+  </div>
+
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
-  let totalSeconds = 90 * 60;
+  let tickets = JSON.parse(localStorage.getItem('app_tickets')) || [];
+  let currentBuyName = "";
+  let currentBasePrice = 1.90;
+  let currentQty = 1;
+  let selectedMethod = 'carta';
+  
+  let activeId = null;
+  let qrInt = null;
+  let timeInt = null;
+  let map = null;
+  let userMarker = null;
 
-  function checkLogin() {
-    const user = document.getElementById('username').value.toLowerCase().trim();
-    const pass = document.getElementById('password').value.trim();
+  window.onload = () => { cleanExpired(); initMap(); };
 
-    if (user === 'davai' && pass === 'davai') {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('ticket-screen').style.display = 'block';
-      startTicket();
-    } else {
-      alert("Credenziali errate");
-    }
-  }
-
-  function startTicket() {
-    const now = new Date();
-    document.getElementById('randomCode').innerText = Math.floor(Math.random() * 900) + 100;
-
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
+  function initMap() {
+    map = L.map('map', { zoomControl: false }).setView([40.8518, 14.2681], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     
-    const formattedDate = `${day}/${month}/${year} - ${hours}:${minutes}`;
-    document.getElementById('activationDate').innerText = formattedDate;
-
-    let emMin = now.getMinutes() - 1;
-    let emHour = now.getHours();
-    if(emMin < 0) { emMin = 59; emHour--; }
-    document.getElementById('emissionDate').innerText = `${day}/${month}/${year} - ${String(emHour).padStart(2, '0')}:${String(emMin).padStart(2, '0')}`;
-
-    updateUI();
-    setInterval(updateUI, 1000);
-  }
-
-  function updateUI() {
-    const now = new Date();
-    document.getElementById('currentTime').innerText = now.toLocaleTimeString('it-IT');
-
-    if (totalSeconds > 0) {
-      totalSeconds--;
-      const h = Math.floor(totalSeconds / 3600);
-      const m = Math.floor((totalSeconds % 3600) / 60);
-      document.getElementById('timeLeft').innerText = (h > 0 ? h + " h " : "") + m + " min";
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          map.setView([lat, lng], 16);
+          if (userMarker) map.removeLayer(userMarker);
+          const greenIcon = L.divIcon({ className: 'custom-div-icon', html: `<div style='background-color:#4caf50; width:20px; height:20px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.5);'></div>`, iconSize: [20, 20], iconAnchor: [10, 10] });
+          userMarker = L.marker([lat, lng], { icon: greenIcon }).addTo(map);
+        },
+        (error) => { console.log("GPS negato.", error); }
+      );
     }
   }
-</script>
 
+  function doLogin() {
+    const nameInput = document.getElementById('user').value.trim() || "roberto carlucci";
+    const nameFormatted = nameInput.toLowerCase();
+    document.getElementById('prof-name').innerText = nameFormatted;
+    
+    const parts = nameFormatted.split(' ');
+    let initials = parts.length >= 2 ? parts[0].charAt(0) + parts[parts.length - 1].charAt(0) : nameFormatted.substring(0, 2);
+    document.getElementById('prof-avatar').innerText = initials.toUpperCase();
+
+    document.getElementById('screen-login').style.display = 'none';
+    document.getElementById('screen-app').classList.add('active');
+    setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.content').forEach(c => c.style.display = 'none');
+    document.getElementById(id).style.display = 'flex';
+    if(id === 'tab-acquista' || id === 'tab-ticket' || id === 'tab-profilo') {
+      document.getElementById(id).style.display = 'block';
+    }
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    
+    if (id === 'tab-ticket') renderTickets();
+    if (id === 'tab-esplora' && map) setTimeout(() => map.invalidateSize(), 100);
+  }
+
+  // --- FLUSSO ACQUISTO ---
+  function openReceipt(name, price) {
+    currentBuyName = name;
+    currentBasePrice = parseFloat(price);
+    currentQty = 1;
+    
+    document.getElementById('rip-title').innerText = name;
+    updateReceiptUI();
+    document.getElementById('overlay-riepilogo').classList.add('active');
+  }
+
+  function closeRiepilogo() {
+    document.getElementById('overlay-riepilogo').classList.remove('active');
+  }
+
+  function updateQty(delta) {
+    if (currentQty + delta < 1) return;
+    currentQty += delta;
+    document.getElementById('qty-val').innerText = currentQty;
+    updateReceiptUI();
+  }
+
+  function updateReceiptUI() {
+    const total = currentBasePrice * currentQty;
+    const formattedTotal = total.toFixed(2).replace('.', ',');
+    document.getElementById('rip-cost').innerText = formattedTotal + " €";
+    document.getElementById('rip-total').innerText = formattedTotal + " €";
+  }
+
+  function openPagamento() {
+    const total = (currentBasePrice * currentQty).toFixed(2).replace('.', ',');
+    document.getElementById('pay-total-method').innerText = total + " €";
+    document.getElementById('nexi-amount').innerText = total;
+    document.getElementById('overlay-pagamento').classList.add('active');
+  }
+
+  function closePagamento() {
+    document.getElementById('overlay-pagamento').classList.remove('active');
+  }
+
+  function selectMethod(method, el) {
+    selectedMethod = method;
+    document.querySelectorAll('.method-item').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function openNexi() {
+    closePagamento();
+    document.getElementById('overlay-nexi').classList.add('active');
+  }
+
+  function closeNexi() {
+    document.getElementById('overlay-nexi').classList.remove('active');
+  }
+
+  function processPayment() {
+    const ldr = document.getElementById('loader');
+    ldr.style.display = 'flex';
+    document.getElementById('ldr').style.display = 'block';
+    document.getElementById('ldr-text').innerText = "Elaborazione in corso...";
+    document.getElementById('ldr-check').style.display = 'none';
+
+    setTimeout(() => {
+      document.getElementById('ldr').style.display = 'none';
+      document.getElementById('ldr-check').style.display = 'block';
+      document.getElementById('ldr-text').innerText = "Pagamento effettuato!";
+
+      const now = Date.now();
+      // Crea un biglietto per ogni quantità
+      for(let i=0; i<currentQty; i++) {
+        const t = { 
+          id: 'tkt_' + now + '_' + i, 
+          name: currentBuyName, 
+          time: now, 
+          exp: now + (60 * 60 * 1000) 
+        };
+        tickets.push(t);
+      }
+      localStorage.setItem('app_tickets', JSON.stringify(tickets));
+
+      setTimeout(() => {
+        ldr.style.display = 'none';
+        closeNexi();
+        closeRiepilogo(); // Chiude anche il riepilogo sotto
+        switchTab('tab-ticket', document.querySelectorAll('.nav-item')[2]);
+        // Apre l'ultimo biglietto acquistato
+        openTicket(tickets[tickets.length - 1].id);
+      }, 1000);
+    }, 2000);
+  }
+
+  // --- GESTIONE TICKET ---
+  function renderTickets() {
+    cleanExpired();
+    const c = document.getElementById('tickets-list');
+    c.innerHTML = '';
+    if (tickets.length === 0) {
+      c.innerHTML = `
+        <div class="empty-state">
+          <img src="https://i.ibb.co/xKq0QYF/empty-state.png" style="opacity: 0.8;">
+          <h3>Non ci sono biglietti disponibili.</h3>
+          <p onclick="switchTab('tab-acquista', document.querySelectorAll('.nav-item')[1])">Vai all'acquisto</p>
+        </div>
+      `;
+    } else {
+      tickets.forEach(t => {
+        const m = Math.floor((t.exp - Date.now()) / 60000);
+        const div = document.createElement('div');
+        div.className = 'ticket-card-list';
+        div.onclick = () => openTicket(t.id);
+        div.innerHTML = `<h3>${t.name}</h3><p>Scade tra ${m} min</p>`;
+        c.appendChild(div);
+      });
+    }
+  }
+
+  function openTicket(id) {
+    activeId = id;
+    const t = tickets.find(x => x.id === id);
+    if (!t) return;
+
+    document.getElementById('ov-title').innerText = t.name;
+    document.getElementById('ov-date').innerText = new Date(t.time).toLocaleString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    
+    document.getElementById('overlay-ticket').classList.add('active');
+    
+    if (timeInt) clearInterval(timeInt);
+    if (qrInt) clearInterval(qrInt);
+
+    const update = () => {
+      const diff = t.exp - Date.now();
+      if (diff <= 0) {
+        document.getElementById('ov-left').innerText = "Scaduto";
+        clearInterval(timeInt); clearInterval(qrInt);
+        setTimeout(() => { closeTicket(); renderTickets(); }, 2000);
+        return;
+      }
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('ov-left').innerText = `${m} min ${s} sec`;
+      document.getElementById('ov-time').innerText = new Date().toLocaleTimeString('it-IT');
+    };
+    
+    update();
+    timeInt = setInterval(update, 1000);
+
+    const genQR = () => {
+      const cont = document.getElementById('qrcode-container');
+      cont.innerHTML = '';
+      const code = Math.floor(Math.random() * 900) + 100;
+      document.getElementById('ov-code').innerText = code;
+      
+      const payload = btoa(JSON.stringify({id: t.id, ts: Date.now(), c: code}));
+      new QRCode(cont, {
+        text: "UNICOC|" + payload,
+        width: 200, height: 200,
+        colorDark: "#000", colorLight: "#f8fafb",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    };
+
+    genQR();
+    qrInt = setInterval(genQR, 15000);
+  }
+
+  function closeTicket() {
+    document.getElementById('overlay-ticket').classList.remove('active');
+    if (timeInt) clearInterval(timeInt);
+    if (qrInt) clearInterval(qrInt);
+    renderTickets();
+  }
+
+  function cleanExpired() {
+    const n = Date.now();
+    const old = tickets.length;
+    tickets = tickets.filter(t => t.exp > n);
+    if (tickets.length !== old) localStorage.setItem('app_tickets', JSON.stringify(tickets));
+  }
+
+  setInterval(cleanExpired, 10000);
+</script>
 </body>
 </html>
