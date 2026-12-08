@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Unico Campania</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
@@ -14,20 +16,42 @@
     --text: #1a1a1a;
     --text-muted: #666;
     --border: #e0e4e8;
-    --safe-top: env(safe-area-inset-top, 20px);
-    --safe-bottom: env(safe-area-inset-bottom, 20px);
+    
+    /* Safe Area iOS (Notch / Dynamic Island / Home Indicator) */
+    --safe-top: env(safe-area-inset-top, 44px); /* Default per iPhone con notch */
+    --safe-bottom: env(safe-area-inset-bottom, 34px);
+    --nav-height: 60px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; user-select: none;
+    background-color: #000; margin: 0; padding: 0;
+    display: flex; justify-content: center; align-items: center;
+    height: 100dvh; width: 100vw; overflow: hidden; user-select: none;
+    -webkit-font-smoothing: antialiased;
   }
 
+  /* L'app si espande al massimo, senza limiti fissi */
   .app-container {
-    background-color: var(--bg); width: 100%; max-width: 430px; height: 100dvh;
-    position: relative; display: flex; flex-direction: column; box-shadow: 0 0 50px rgba(0,0,0,0.5); overflow: hidden;
+    background-color: var(--bg); 
+    width: 100%; 
+    max-width: 100%; 
+    height: 100dvh;
+    position: relative; display: flex; flex-direction: column; 
+    overflow: hidden;
+  }
+
+  /* Su schermi desktop la centriamo e le diamo una larghezza umana */
+  @media (min-width: 500px) {
+    .app-container {
+      max-width: 480px;
+      height: 95dvh;
+      border-radius: 40px;
+      box-shadow: 0 0 80px rgba(0,0,0,0.8);
+      border: 8px solid #222;
+    }
   }
 
   .screen { display: none; flex-direction: column; height: 100%; width: 100%; position: absolute; top: 0; left: 0; background: var(--bg); }
@@ -35,134 +59,152 @@
 
   /* HEADER */
   .app-header {
-    background-color: white; padding: calc(var(--safe-top) + 10px) 20px 15px 20px;
-    display: flex; align-items: center; justify-content: center; z-index: 10; border-bottom: 1px solid transparent;
+    background-color: white; 
+    padding: calc(var(--safe-top) + 10px) clamp(15px, 5vw, 25px) 15px clamp(15px, 5vw, 25px);
+    display: flex; align-items: center; justify-content: center; 
+    z-index: 10; border-bottom: 1px solid transparent; flex-shrink: 0;
   }
-  .app-header h1 { font-size: 18px; font-weight: 700; color: var(--primary); margin: 0; }
-  .app-header .back-btn { position: absolute; left: 20px; font-size: 24px; color: var(--primary); cursor: pointer; }
+  .app-header h1 { font-size: clamp(16px, 4vw, 19px); font-weight: 700; color: var(--primary); margin: 0; }
+  .app-header .back-btn { 
+    position: absolute; left: clamp(15px, 5vw, 25px); top: calc(var(--safe-top) + 10px);
+    font-size: clamp(22px, 6vw, 26px); color: var(--primary); cursor: pointer; 
+  }
 
   /* CONTENT AREA */
-  .content { flex: 1; overflow-y: auto; padding-bottom: 80px; -webkit-overflow-scrolling: touch; }
+  .content { 
+    flex: 1; overflow-y: auto; 
+    padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px); 
+    -webkit-overflow-scrolling: touch; position: relative;
+  }
   .content::-webkit-scrollbar { display: none; }
 
   /* BOTTOM NAV */
   .bottom-nav {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 75px;
-    background: white; display: flex; justify-content: space-around; align-items: center;
-    padding-bottom: var(--safe-bottom); border-top: 1px solid var(--border); z-index: 50;
+    position: absolute; bottom: 0; left: 0; right: 0; 
+    height: calc(var(--nav-height) + var(--safe-bottom));
+    background: white; display: flex; justify-content: space-around; align-items: flex-start;
+    padding-top: 8px; padding-bottom: var(--safe-bottom); 
+    border-top: 1px solid var(--border); z-index: 50;
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #888; font-size: 10px; font-weight: 600; cursor: pointer; width: 20%;
+    color: #888; font-size: clamp(9px, 2.5vw, 11px); font-weight: 600; cursor: pointer; width: 20%;
+    height: 50px; transition: color 0.2s;
   }
-  .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item svg { width: clamp(20px, 6vw, 26px); height: clamp(20px, 6vw, 26px); margin-bottom: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nav-item.active { color: var(--primary); }
   .nav-item.active svg { stroke: var(--primary); fill: var(--primary-light); }
 
   /* TAB ESPLORA */
-  #tab-esplora { padding-bottom: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  #tab-esplora { padding-bottom: 0; overflow: hidden; display: flex; flex-direction: column; }
   #map { flex: 1; width: 100%; z-index: 1; background: #e3f0e6; }
+  
   .map-overlay-bottom {
-    position: absolute; bottom: 75px; left: 0; right: 0; background: white;
-    border-radius: 20px 20px 0 0; padding: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
+    position: absolute; bottom: 0; left: 0; right: 0; background: white;
+    border-radius: 20px 20px 0 0; padding: clamp(15px, 5vw, 25px); padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
   }
   .map-search {
-    position: absolute; top: 20px; left: 20px; right: 20px; background: white;
+    position: absolute; top: calc(var(--safe-top) + 10px); left: clamp(15px, 5vw, 25px); right: clamp(15px, 5vw, 25px); background: white;
     border-radius: 30px; padding: 12px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #333; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #333; z-index: 10; font-size: clamp(14px, 3.5vw, 16px);
   }
 
   /* TAB ACQUISTA */
-  .city-selector { background: #edf1f4; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; }
-  .city-selector span.link { color: var(--primary); text-decoration: underline; font-size: 14px; }
-  .section-title { font-size: 13px; font-weight: 800; color: #333; margin: 20px 20px 10px 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .city-selector { background: #edf1f4; padding: 15px clamp(15px, 5vw, 25px); display: flex; justify-content: space-between; align-items: center; font-size: clamp(14px, 4vw, 16px); font-weight: 700; }
+  .city-selector span.link { color: var(--primary); text-decoration: underline; font-size: clamp(12px, 3vw, 14px); }
+  .section-title { font-size: clamp(12px, 3.5vw, 14px); font-weight: 800; color: #333; margin: 20px clamp(15px, 5vw, 25px) 10px clamp(15px, 5vw, 25px); text-transform: uppercase; letter-spacing: 0.5px; }
   
-  .card { background: white; border-radius: 12px; border: 1px solid var(--border); margin: 0 20px 15px 20px; padding: 20px; }
-  .card h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0 0 10px 0; }
+  .card { background: white; border-radius: 12px; border: 1px solid var(--border); margin: 0 clamp(15px, 5vw, 25px) 15px clamp(15px, 5vw, 25px); padding: 20px; }
+  .card h3 { font-size: clamp(14px, 4vw, 16px); font-weight: 700; color: var(--primary); margin: 0 0 10px 0; }
   .card-logo { height: 28px; margin-bottom: 15px; object-fit: contain; }
-  .btn-primary { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: clamp(14px, 4vw, 16px); font-weight: 700; cursor: pointer; }
   
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 0 20px 15px 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 0 clamp(15px, 5vw, 25px) 15px clamp(15px, 5vw, 25px); }
   .grid-item { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; }
-  .grid-item svg { width: 40px; height: 40px; margin-bottom: 10px; stroke: var(--primary); }
-  .grid-item span { font-size: 14px; font-weight: 600; }
+  .grid-item svg { width: clamp(30px, 8vw, 40px); height: clamp(30px, 8vw, 40px); margin-bottom: 10px; stroke: var(--primary); }
+  .grid-item span { font-size: clamp(13px, 3.5vw, 15px); font-weight: 600; }
   .badge-new { position: absolute; top: -10px; right: -10px; background: #ffc107; color: #000; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 10px; transform: rotate(5deg); }
 
   /* TAB I MIEI TICKET */
   .tabs { display: flex; border-bottom: 1px solid var(--border); background: white; }
-  .tab { flex: 1; text-align: center; padding: 15px 0; font-size: 14px; font-weight: 700; color: #888; cursor: pointer; }
+  .tab { flex: 1; text-align: center; padding: 15px 0; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; color: #888; cursor: pointer; }
   .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
   .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
   .empty-state img { width: 70%; max-width: 250px; margin-bottom: 20px; }
-  .empty-state h3 { font-size: 16px; margin: 0 0 10px 0; }
-  .empty-state p { font-size: 15px; color: var(--primary); font-weight: 700; cursor: pointer; text-decoration: underline; }
-  .ticket-card-list { background: white; border-radius: 12px; margin: 15px 20px; padding: 20px; border-left: 4px solid var(--primary); box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer; }
-  .ticket-card-list h3 { margin: 0 0 5px 0; font-size: 15px; color: var(--primary); }
-  .ticket-card-list p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .empty-state h3 { font-size: clamp(15px, 4vw, 17px); margin: 0 0 10px 0; }
+  .empty-state p { font-size: clamp(14px, 3.5vw, 16px); color: var(--primary); font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+  .ticket-card-list { background: white; border-radius: 12px; margin: 15px clamp(15px, 5vw, 25px); padding: 20px; border-left: 4px solid var(--primary); box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer; }
+  .ticket-card-list h3 { margin: 0 0 5px 0; font-size: clamp(14px, 3.5vw, 16px); color: var(--primary); }
+  .ticket-card-list p { margin: 0; font-size: clamp(12px, 3vw, 14px); color: var(--text-muted); }
 
   /* TAB PROFILO */
-  .profile-header { display: flex; align-items: center; padding: 20px; background: white; margin-bottom: 15px; }
-  .avatar { width: 70px; height: 70px; border-radius: 50%; background: #f0f0f0; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: 600; color: var(--text-muted); border: 1px solid #ccc; margin-right: 20px; text-transform: uppercase; }
-  .profile-info h2 { margin: 0 0 5px 0; font-size: 18px; font-weight: 700; }
-  .profile-info span { font-size: 13px; color: var(--primary); font-weight: 600; }
-  .settings-group { background: white; border: 1px solid var(--border); border-radius: 12px; margin: 0 20px 20px 20px; overflow: hidden; }
-  .settings-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; color: #333; }
+  .profile-header { display: flex; align-items: center; padding: clamp(15px, 5vw, 25px); background: white; margin-bottom: 15px; }
+  .avatar { width: clamp(60px, 18vw, 80px); height: clamp(60px, 18vw, 80px); border-radius: 50%; background: #f0f0f0; display: flex; justify-content: center; align-items: center; font-size: clamp(20px, 6vw, 28px); font-weight: 600; color: var(--text-muted); border: 1px solid #ccc; margin-right: 20px; text-transform: uppercase; }
+  .profile-info h2 { margin: 0 0 5px 0; font-size: clamp(16px, 4.5vw, 20px); font-weight: 700; }
+  .profile-info span { font-size: clamp(12px, 3vw, 14px); color: var(--primary); font-weight: 600; }
+  .settings-group { background: white; border: 1px solid var(--border); border-radius: 12px; margin: 0 clamp(15px, 5vw, 25px) 20px clamp(15px, 5vw, 25px); overflow: hidden; }
+  .settings-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: clamp(14px, 3.5vw, 16px); font-weight: 600; color: #333; }
   .settings-item:last-child { border-bottom: none; }
-  .settings-item svg { width: 24px; height: 24px; stroke: var(--primary); margin-right: 15px; }
+  .settings-item svg { width: clamp(20px, 6vw, 26px); height: clamp(20px, 6vw, 26px); stroke: var(--primary); margin-right: 15px; }
   .settings-item .arrow { margin-left: auto; color: #ccc; }
 
-  /* OVERLAYS (Bottom Sheets & Fullscreens) */
-  .overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); display: none; flex-direction: column; z-index: 100; }
+  /* OVERLAYS */
+  .overlay { 
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+    background: var(--bg); display: none; flex-direction: column; z-index: 100; 
+    padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+  }
   .overlay.active { display: flex; }
   
   /* Full Overlay (Ticket & Nexi) */
   .overlay.fullscreen { background: white; }
-  .ticket-card { background-color: white; margin: 15px; border-radius: 18px; padding: 22px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; overflow-y: auto; }
+  .ticket-card { background-color: white; margin: clamp(10px, 3vw, 20px); border-radius: 18px; padding: clamp(15px, 4vw, 25px); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; overflow-y: auto; }
   .qr-section { background-color: #f8fafb; border-radius: 15px; padding: 20px; border: 1px solid #edf1f2; text-align: center; margin: 15px 0; position: relative; }
-  #qrcode-container { display: flex; justify-content: center; align-items: center; height: 220px; }
-  .status-box { background-color: var(--accent); color: white; padding: 16px; border-radius: 15px; font-size: 14px; line-height: 1.6; }
+  #qrcode-container { display: flex; justify-content: center; align-items: center; height: clamp(180px, 50vw, 220px); }
+  .status-box { background-color: var(--accent); color: white; padding: 16px; border-radius: 15px; font-size: clamp(13px, 3.5vw, 15px); line-height: 1.6; }
 
-  .nexi-container { background: white; flex: 1; display: flex; flex-direction: column; padding: 30px; }
+  .nexi-container { background: white; flex: 1; display: flex; flex-direction: column; padding: clamp(15px, 5vw, 30px); overflow-y: auto; }
   .nexi-logo-img { height: 40px; object-fit: contain; margin-bottom: 30px; align-self: center; }
   .card-form { background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #eee; margin-bottom: 30px; }
-  .card-form input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-bottom: 15px; }
+  .card-form input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: clamp(14px, 3.5vw, 16px); margin-bottom: 15px; }
 
-  /* Bottom Sheets (Riepilogo e Pagamento) */
-  .overlay.sheet { background: rgba(0,0,0,0.5); justify-content: flex-end; }
-  .sheet-content { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: 20px; max-height: 90%; display: flex; flex-direction: column; position: relative; }
-  .sheet-header { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 20px; }
-  .sheet-header h2 { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0; }
-  .sheet-close { position: absolute; left: 0; font-size: 24px; color: var(--primary); cursor: pointer; }
-  .sheet-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #eee; }
-  .total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-bottom: 15px; }
-  .btn-confirm { background: var(--primary); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  /* Bottom Sheets */
+  .overlay.sheet { background: rgba(0,0,0,0.5); justify-content: flex-end; padding-bottom: 0; }
+  .sheet-content { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: clamp(15px, 5vw, 25px); padding-bottom: calc(clamp(15px, 5vw, 25px) + var(--safe-bottom)); max-height: 90%; display: flex; flex-direction: column; position: relative; }
+  .sheet-header { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 20px; flex-shrink: 0; }
+  .sheet-header h2 { font-size: clamp(15px, 4vw, 18px); font-weight: 700; color: var(--primary); margin: 0; }
+  .sheet-close { position: absolute; left: 0; font-size: clamp(20px, 6vw, 26px); color: var(--primary); cursor: pointer; }
+  .sheet-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #eee; flex-shrink: 0; }
+  .total-row { display: flex; justify-content: space-between; font-size: clamp(16px, 5vw, 20px); font-weight: 800; margin-bottom: 15px; }
+  .btn-confirm { background: var(--primary); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: clamp(15px, 4vw, 17px); font-weight: 700; cursor: pointer; }
 
-  /* Riepilogo Specifiche */
+  /* Riepilogo */
   .receipt-card { border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .receipt-card h3 { margin: 0 0 5px 0; font-size: 16px; font-weight: 800; text-transform: uppercase; }
-  .receipt-card p { margin: 0 0 15px 0; font-size: 13px; color: #666; }
-  .quantity-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; margin-bottom: 15px; }
+  .receipt-card h3 { margin: 0 0 5px 0; font-size: clamp(14px, 4vw, 16px); font-weight: 800; text-transform: uppercase; }
+  .receipt-card p { margin: 0 0 15px 0; font-size: clamp(12px, 3vw, 14px); color: #666; }
+  .quantity-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: clamp(13px, 3.5vw, 15px); margin-bottom: 15px; }
   .qty-selector { display: flex; align-items: center; background: #f0f0f0; border-radius: 8px; padding: 5px; }
-  .qty-btn { background: none; border: none; font-size: 20px; width: 30px; cursor: pointer; color: #333; }
-  .qty-val { width: 40px; text-align: center; font-weight: 700; font-size: 16px; background: white; border-radius: 4px; padding: 5px 0; margin: 0 5px; }
-  .info-box { background: #e6f0fa; border: 1px solid #cce0f5; border-radius: 8px; padding: 12px; font-size: 13px; color: var(--primary); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
-  .receipt-footer { background: #f8f9fa; padding: 15px 20px; margin: 0 -20px -20px -20px; border-radius: 0 0 12px 12px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; }
-  .details-toggle { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-top: 15px; cursor: pointer; }
+  .qty-btn { background: none; border: none; font-size: clamp(18px, 5vw, 22px); width: 30px; cursor: pointer; color: #333; }
+  .qty-val { width: 40px; text-align: center; font-weight: 700; font-size: clamp(14px, 4vw, 16px); background: white; border-radius: 4px; padding: 5px 0; margin: 0 5px; }
+  .info-box { background: #e6f0fa; border: 1px solid #cce0f5; border-radius: 8px; padding: 12px; font-size: clamp(12px, 3vw, 13px); color: var(--primary); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
+  .receipt-footer { background: #f8f9fa; padding: 15px 20px; margin: 0 -20px -20px -20px; border-radius: 0 0 12px 12px; display: flex; justify-content: space-between; font-size: clamp(14px, 4vw, 16px); font-weight: 800; }
 
-  /* Metodi Pagamento Specifiche */
+  /* Metodi Pagamento */
   .method-section { margin-bottom: 25px; }
-  .method-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
-  .method-title a { color: var(--primary); font-size: 13px; text-decoration: underline; }
+  .method-title { font-size: clamp(13px, 3.5vw, 15px); font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .method-title a { color: var(--primary); font-size: clamp(11px, 3vw, 13px); text-decoration: underline; }
   .method-item { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 12px; padding: 15px; margin-bottom: 10px; cursor: pointer; }
   .method-item.active { border-color: #003cff; background: #f0f5ff; }
   .method-item img { width: 40px; height: auto; margin-right: 15px; object-fit: contain; }
-  .method-item span { font-weight: 700; font-size: 15px; flex: 1; }
+  .method-item span { font-weight: 700; font-size: clamp(13px, 3.5vw, 15px); flex: 1; }
   .radio-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; display: flex; justify-content: center; align-items: center; }
   .method-item.active .radio-circle { border-color: #003cff; }
   .method-item.active .radio-circle::after { content: ''; width: 10px; height: 10px; background: #003cff; border-radius: 50%; }
   .wallet-card { border: 1px solid #ddd; border-radius: 12px; padding: 15px; display: flex; align-items: center; margin-bottom: 10px; }
-  .wallet-icon { font-size: 24px; margin-right: 15px; color: #888; }
-  .wallet-info { flex: 1; font-size: 13px; }
+  .wallet-icon { font-size: clamp(20px, 5vw, 24px); margin-right: 15px; color: #888; }
+  .wallet-info { flex: 1; font-size: clamp(11px, 3vw, 13px); }
   .wallet-info b { color: red; }
 
   /* LOADER */
@@ -175,27 +217,25 @@
 <body>
 
 <div class="app-container" id="app">
-
   <!-- LOGIN -->
   <div class="screen active" id="screen-login" style="background: white; justify-content: center; align-items: center; padding: 20px;">
     <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" alt="Unico Campania" style="width: 70%; max-width: 220px; margin-bottom: 40px;">
-    <input type="text" id="user" value="pasquale loredo" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
+    <input type="text" id="user" value="Pasquale loredo" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
     <input type="password" id="pass" value="password" placeholder="Password" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 16px; background: #f9f9f9;">
     <button onclick="doLogin()" style="width: 85%; padding: 16px; border-radius: 12px; background: var(--primary); color: white; font-weight: 700; font-size: 16px; border: none;">Accedi</button>
   </div>
 
   <!-- APP -->
   <div class="screen" id="screen-app" style="padding-bottom: 0;">
-    
     <!-- ESPLORA -->
     <div class="content active" id="tab-esplora">
       <div id="map"></div>
       <div class="map-search"><span>🔍 Cerca</span><span style="color: var(--primary);">⚲ Pianifica</span></div>
       <div class="map-overlay-bottom">
-        <h3 style="margin: 0 0 15px 0; font-size: 15px; font-weight: 600;">Posizione rilevata</h3>
-        <p style="margin: 0 0 15px 0; font-weight: 700; font-size: 14px;">Oppure, scegli una città:</p>
-        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: 15px;">Acerra (NA)</div>
-        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: 15px;">Afragola (NA)</div>
+        <h3 style="margin: 0 0 15px 0; font-size: clamp(14px, 4vw, 16px); font-weight: 600;">Posizione rilevata</h3>
+        <p style="margin: 0 0 15px 0; font-weight: 700; font-size: clamp(13px, 3.5vw, 15px);">Oppure, scegli una città:</p>
+        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: clamp(14px, 3.5vw, 15px);">Acerra (NA)</div>
+        <div style="padding: 12px 0; border-top: 1px solid #eee; font-size: clamp(14px, 3.5vw, 15px);">Afragola (NA)</div>
       </div>
     </div>
 
@@ -227,12 +267,12 @@
 
       <div class="section-title">Organizza un viaggio</div>
       <div class="card" style="display: flex; align-items: center;">
-        <svg viewBox="0 0 24 24" style="width: 30px; margin-right: 15px; stroke: var(--primary); fill: none;"><path d="M4 15.5c0 1.38 1.12 2.5 2.5 2.5h11c1.38 0 2.5-1.12 2.5-2.5V6c0-1.66-1.34-3-3-3H7C5.34 3 4 4.34 4 6v9.5zM12 2c2.76 0 5 2.24 5 5s-2.24 5-5 5-5-2.24-5-5 2.24-5 5-5z"/></svg>
-        <span style="font-weight: 600; font-size: 15px;">Treni</span>
+        <svg viewBox="0 0 24 24" style="width: clamp(24px, 7vw, 30px); margin-right: 15px; stroke: var(--primary); fill: none;"><path d="M4 15.5c0 1.38 1.12 2.5 2.5 2.5h11c1.38 0 2.5-1.12 2.5-2.5V6c0-1.66-1.34-3-3-3H7C5.34 3 4 4.34 4 6v9.5zM12 2c2.76 0 5 2.24 5 5s-2.24 5-5 5-5-2.24-5-5 2.24-5 5-5z"/></svg>
+        <span style="font-weight: 600; font-size: clamp(14px, 3.5vw, 16px);">Treni</span>
       </div>
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-weight: 600; font-size: 15px;">Confronta le soluzioni di viaggio</span>
-        <span style="color: var(--primary); font-size: 20px;">›</span>
+        <span style="font-weight: 600; font-size: clamp(14px, 3.5vw, 16px);">Confronta le soluzioni di viaggio</span>
+        <span style="color: var(--primary); font-size: clamp(18px, 5vw, 22px);">›</span>
       </div>
     </div>
 
@@ -252,7 +292,7 @@
       <div class="profile-header">
         <div class="avatar" id="prof-avatar">RC</div>
         <div class="profile-info">
-          <h2 id="prof-name">pasquale loredo</h2>
+          <h2 id="prof-name">Pasquale loredo</h2>
           <span>👤 I tuoi dati</span>
         </div>
       </div>
@@ -260,18 +300,18 @@
         <div class="settings-item" style="background: #f8f9fa;">
           <svg viewBox="0 0 24 24"><path d="M21 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H3V6h18v12zM8 11h8v2H8z"/></svg>
           <div style="flex: 1;">
-            <span style="font-size: 12px; font-weight: normal; color: #666;">Borsellino Unico Campania</span>
-            <div style="font-weight: 800; font-size: 16px;">€ 0,00</div>
+            <span style="font-size: clamp(11px, 3vw, 13px); font-weight: normal; color: #666;">Borsellino Unico Campania</span>
+            <div style="font-weight: 800; font-size: clamp(15px, 4vw, 18px);">€ 0,00</div>
           </div>
           <span class="link">Ricarica ›</span>
         </div>
       </div>
-      <div class="section-title" style="margin-left: 20px;">SERVIZI</div>
+      <div class="section-title" style="margin-left: clamp(15px, 5vw, 25px);">SERVIZI</div>
       <div class="settings-group">
         <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg> Preferenze parcheggio <span class="arrow">›</span></div>
         <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg> Tesserе trasporto <span class="arrow">›</span></div>
       </div>
-      <div class="section-title" style="margin-left: 20px;">GESTIONE</div>
+      <div class="section-title" style="margin-left: clamp(15px, 5vw, 25px);">GESTIONE</div>
       <div class="settings-group">
         <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> I miei preferiti <span class="arrow">›</span></div>
         <div class="settings-item"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg> Metodi di pagamento <span class="arrow">›</span></div>
@@ -413,29 +453,29 @@
     <div class="app-header" style="background: white;"><div class="back-btn" onclick="closeNexi()">‹</div></div>
     <div class="nexi-container">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Nexi_logo.svg/512px-Nexi_logo.svg.png" class="nexi-logo-img" alt="Nexi">
-      <div style="text-align: center; font-size: 14px; color: #666; margin-bottom: 30px;">Pagamento sicuro</div>
+      <div style="text-align: center; font-size: clamp(13px, 3.5vw, 15px); color: #666; margin-bottom: 30px;">Pagamento sicuro</div>
       
       <div class="card-form">
-        <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Numero Carta</label>
+        <label style="font-size: clamp(11px, 3vw, 13px); font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Numero Carta</label>
         <input type="text" value="4242 4242 4242 4242" readonly>
         <div style="display: flex; gap: 15px;">
           <div style="flex: 1;">
-            <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Scadenza</label>
+            <label style="font-size: clamp(11px, 3vw, 13px); font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Scadenza</label>
             <input type="text" value="12/26" readonly>
           </div>
           <div style="flex: 1;">
-            <label style="font-size: 12px; font-weight: 600; color: #666; display: block; margin-bottom: 5px;">CVV</label>
+            <label style="font-size: clamp(11px, 3vw, 13px); font-weight: 600; color: #666; display: block; margin-bottom: 5px;">CVV</label>
             <input type="text" value="123" readonly>
           </div>
         </div>
       </div>
 
-      <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; font-size: clamp(16px, 4.5vw, 18px); font-weight: 700; margin-bottom: 20px;">
         <span>Totale:</span>
         <span>€ <span id="nexi-amount">1,90</span></span>
       </div>
 
-      <button onclick="processPayment()" style="background: #2D32AA; color: white; border: none; padding: 18px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 600;">Paga ora</button>
+      <button onclick="processPayment()" style="background: #2D32AA; color: white; border: none; padding: 18px; width: 100%; border-radius: 12px; font-size: clamp(15px, 4vw, 17px); font-weight: 600;">Paga ora</button>
     </div>
   </div>
 
@@ -443,20 +483,20 @@
   <div class="overlay fullscreen" id="overlay-ticket" style="background: var(--accent);">
     <div class="app-header" style="background: var(--accent); border: none;">
       <div class="back-btn" style="color: white;" onclick="closeTicket()">‹</div>
-      <h1 style="color: white; font-size: 18px;">Ticket attivo</h1>
+      <h1 style="color: white; font-size: clamp(16px, 4vw, 19px);">Ticket attivo</h1>
     </div>
     <div class="ticket-card">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" style="max-width: 130px; margin-bottom: 15px;">
-      <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px;" id="ov-title">URB. NAPOLI - ORARIO INTEGRATO</div>
-      <div style="font-size: 11.5px; color: #555; line-height: 1.4; margin-bottom: 15px;">
+      <div style="font-size: clamp(14px, 4vw, 16px); font-weight: 800; margin-bottom: 8px;" id="ov-title">URB. NAPOLI - ORARIO INTEGRATO</div>
+      <div style="font-size: clamp(11px, 3vw, 12px); color: #555; line-height: 1.4; margin-bottom: 15px;">
         **Per l'intervista sul Maas4Naples clicca <u>qui</u>** Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI.
       </div>
       <div class="qr-section" id="qr-box">
-        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: clamp(12px, 3.5vw, 14px); margin-bottom: 10px;">
           <span>Controllo e validazione</span> <span>⌄</span>
         </div>
         <div id="qrcode-container"></div>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-top: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: clamp(14px, 4vw, 16px); font-weight: 700; margin-top: 15px;">
           <span id="ov-time">--:--:--</span>
           <span>🔒 <span id="ov-code">---</span></span>
         </div>
@@ -472,8 +512,8 @@
   <!-- LOADER -->
   <div class="loader-overlay" id="loader">
     <div class="loader" id="ldr"></div>
-    <div id="ldr-text" style="font-size: 16px; font-weight: 700;">Elaborazione in corso...</div>
-    <div id="ldr-check" style="font-size: 40px; color: #4caf50; display: none;">✓</div>
+    <div id="ldr-text" style="font-size: clamp(14px, 4vw, 16px); font-weight: 700;">Elaborazione in corso...</div>
+    <div id="ldr-check" style="font-size: clamp(30px, 10vw, 40px); color: #4caf50; display: none;">✓</div>
   </div>
 
 </div>
@@ -515,7 +555,7 @@
   }
 
   function doLogin() {
-    const nameInput = document.getElementById('user').value.trim() || "pasquale loredo";
+    const nameInput = document.getElementById('user').value.trim() || "Pasquale loredo";
     const nameFormatted = nameInput.toLowerCase();
     document.getElementById('prof-name').innerText = nameFormatted;
     
@@ -609,7 +649,6 @@
       document.getElementById('ldr-text').innerText = "Pagamento effettuato!";
 
       const now = Date.now();
-      // Crea un biglietto per ogni quantità
       for(let i=0; i<currentQty; i++) {
         const t = { 
           id: 'tkt_' + now + '_' + i, 
@@ -624,9 +663,8 @@
       setTimeout(() => {
         ldr.style.display = 'none';
         closeNexi();
-        closeRiepilogo(); // Chiude anche il riepilogo sotto
+        closeRiepilogo();
         switchTab('tab-ticket', document.querySelectorAll('.nav-item')[2]);
-        // Apre l'ultimo biglietto acquistato
         openTicket(tickets[tickets.length - 1].id);
       }, 1000);
     }, 2000);
