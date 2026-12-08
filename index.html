@@ -17,8 +17,7 @@
     --text-muted: #666;
     --border: #e0e4e8;
     
-    /* Safe Area iOS (Notch / Dynamic Island / Home Indicator) */
-    --safe-top: env(safe-area-inset-top, 44px); /* Default per iPhone con notch */
+    --safe-top: env(safe-area-inset-top, 44px);
     --safe-bottom: env(safe-area-inset-bottom, 34px);
     --nav-height: 60px;
   }
@@ -33,31 +32,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* L'app si espande al massimo, senza limiti fissi */
   .app-container {
     background-color: var(--bg); 
-    width: 100%; 
-    max-width: 100%; 
-    height: 100dvh;
+    width: 100%; max-width: 100%; height: 100dvh;
     position: relative; display: flex; flex-direction: column; 
     overflow: hidden;
   }
 
-  /* Su schermi desktop la centriamo e le diamo una larghezza umana */
   @media (min-width: 500px) {
     .app-container {
-      max-width: 480px;
-      height: 95dvh;
-      border-radius: 40px;
-      box-shadow: 0 0 80px rgba(0,0,0,0.8);
-      border: 8px solid #222;
+      max-width: 480px; height: 95dvh; border-radius: 40px;
+      box-shadow: 0 0 80px rgba(0,0,0,0.8); border: 8px solid #222;
     }
   }
 
   .screen { display: none; flex-direction: column; height: 100%; width: 100%; position: absolute; top: 0; left: 0; background: var(--bg); }
   .screen.active { display: flex; }
 
-  /* HEADER */
   .app-header {
     background-color: white; 
     padding: calc(var(--safe-top) + 10px) clamp(15px, 5vw, 25px) 15px clamp(15px, 5vw, 25px);
@@ -70,7 +61,6 @@
     font-size: clamp(22px, 6vw, 26px); color: var(--primary); cursor: pointer; 
   }
 
-  /* CONTENT AREA */
   .content { 
     flex: 1; overflow-y: auto; 
     padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px); 
@@ -78,7 +68,6 @@
   }
   .content::-webkit-scrollbar { display: none; }
 
-  /* BOTTOM NAV */
   .bottom-nav {
     position: absolute; bottom: 0; left: 0; right: 0; 
     height: calc(var(--nav-height) + var(--safe-bottom));
@@ -95,10 +84,8 @@
   .nav-item.active { color: var(--primary); }
   .nav-item.active svg { stroke: var(--primary); fill: var(--primary-light); }
 
-  /* TAB ESPLORA */
   #tab-esplora { padding-bottom: 0; overflow: hidden; display: flex; flex-direction: column; }
   #map { flex: 1; width: 100%; z-index: 1; background: #e3f0e6; }
-  
   .map-overlay-bottom {
     position: absolute; bottom: 0; left: 0; right: 0; background: white;
     border-radius: 20px 20px 0 0; padding: clamp(15px, 5vw, 25px); padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px);
@@ -110,7 +97,6 @@
     display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #333; z-index: 10; font-size: clamp(14px, 3.5vw, 16px);
   }
 
-  /* TAB ACQUISTA */
   .city-selector { background: #edf1f4; padding: 15px clamp(15px, 5vw, 25px); display: flex; justify-content: space-between; align-items: center; font-size: clamp(14px, 4vw, 16px); font-weight: 700; }
   .city-selector span.link { color: var(--primary); text-decoration: underline; font-size: clamp(12px, 3vw, 14px); }
   .section-title { font-size: clamp(12px, 3.5vw, 14px); font-weight: 800; color: #333; margin: 20px clamp(15px, 5vw, 25px) 10px clamp(15px, 5vw, 25px); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -126,12 +112,10 @@
   .grid-item span { font-size: clamp(13px, 3.5vw, 15px); font-weight: 600; }
   .badge-new { position: absolute; top: -10px; right: -10px; background: #ffc107; color: #000; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 10px; transform: rotate(5deg); }
 
-  /* TAB I MIEI TICKET */
   .tabs { display: flex; border-bottom: 1px solid var(--border); background: white; }
   .tab { flex: 1; text-align: center; padding: 15px 0; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; color: #888; cursor: pointer; }
   .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
   .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
-  .empty-state img { width: 70%; max-width: 250px; margin-bottom: 20px; }
   .empty-state h3 { font-size: clamp(15px, 4vw, 17px); margin: 0 0 10px 0; }
   .empty-state p { font-size: clamp(14px, 3.5vw, 16px); color: var(--primary); font-weight: 700; cursor: pointer; text-decoration: underline; }
 
@@ -139,7 +123,6 @@
   .ticket-card-list h3 { margin: 0 0 5px 0; font-size: clamp(14px, 3.5vw, 16px); color: var(--primary); }
   .ticket-card-list p { margin: 0; font-size: clamp(12px, 3vw, 14px); color: var(--text-muted); }
 
-  /* TAB PROFILO */
   .profile-header { display: flex; align-items: center; padding: clamp(15px, 5vw, 25px); background: white; margin-bottom: 15px; }
   .avatar { width: clamp(60px, 18vw, 80px); height: clamp(60px, 18vw, 80px); border-radius: 50%; background: #f0f0f0; display: flex; justify-content: center; align-items: center; font-size: clamp(20px, 6vw, 28px); font-weight: 600; color: var(--text-muted); border: 1px solid #ccc; margin-right: 20px; text-transform: uppercase; }
   .profile-info h2 { margin: 0 0 5px 0; font-size: clamp(16px, 4.5vw, 20px); font-weight: 700; }
@@ -150,7 +133,6 @@
   .settings-item svg { width: clamp(20px, 6vw, 26px); height: clamp(20px, 6vw, 26px); stroke: var(--primary); margin-right: 15px; }
   .settings-item .arrow { margin-left: auto; color: #ccc; }
 
-  /* OVERLAYS */
   .overlay { 
     position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
     background: var(--bg); display: none; flex-direction: column; z-index: 100; 
@@ -158,7 +140,6 @@
   }
   .overlay.active { display: flex; }
   
-  /* Full Overlay (Ticket & Nexi) */
   .overlay.fullscreen { background: white; }
   .ticket-card { background-color: white; margin: clamp(10px, 3vw, 20px); border-radius: 18px; padding: clamp(15px, 4vw, 25px); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; overflow-y: auto; }
   .qr-section { background-color: #f8fafb; border-radius: 15px; padding: 20px; border: 1px solid #edf1f2; text-align: center; margin: 15px 0; position: relative; }
@@ -170,7 +151,6 @@
   .card-form { background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #eee; margin-bottom: 30px; }
   .card-form input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: clamp(14px, 3.5vw, 16px); margin-bottom: 15px; }
 
-  /* Bottom Sheets */
   .overlay.sheet { background: rgba(0,0,0,0.5); justify-content: flex-end; padding-bottom: 0; }
   .sheet-content { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: clamp(15px, 5vw, 25px); padding-bottom: calc(clamp(15px, 5vw, 25px) + var(--safe-bottom)); max-height: 90%; display: flex; flex-direction: column; position: relative; }
   .sheet-header { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 20px; flex-shrink: 0; }
@@ -180,7 +160,6 @@
   .total-row { display: flex; justify-content: space-between; font-size: clamp(16px, 5vw, 20px); font-weight: 800; margin-bottom: 15px; }
   .btn-confirm { background: var(--primary); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: clamp(15px, 4vw, 17px); font-weight: 700; cursor: pointer; }
 
-  /* Riepilogo */
   .receipt-card { border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
   .receipt-card h3 { margin: 0 0 5px 0; font-size: clamp(14px, 4vw, 16px); font-weight: 800; text-transform: uppercase; }
   .receipt-card p { margin: 0 0 15px 0; font-size: clamp(12px, 3vw, 14px); color: #666; }
@@ -191,13 +170,12 @@
   .info-box { background: #e6f0fa; border: 1px solid #cce0f5; border-radius: 8px; padding: 12px; font-size: clamp(12px, 3vw, 13px); color: var(--primary); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
   .receipt-footer { background: #f8f9fa; padding: 15px 20px; margin: 0 -20px -20px -20px; border-radius: 0 0 12px 12px; display: flex; justify-content: space-between; font-size: clamp(14px, 4vw, 16px); font-weight: 800; }
 
-  /* Metodi Pagamento */
   .method-section { margin-bottom: 25px; }
   .method-title { font-size: clamp(13px, 3.5vw, 15px); font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
   .method-title a { color: var(--primary); font-size: clamp(11px, 3vw, 13px); text-decoration: underline; }
   .method-item { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 12px; padding: 15px; margin-bottom: 10px; cursor: pointer; }
   .method-item.active { border-color: #003cff; background: #f0f5ff; }
-  .method-item img { width: 40px; height: auto; margin-right: 15px; object-fit: contain; }
+  .method-item img, .method-item svg { width: 40px; height: auto; margin-right: 15px; object-fit: contain; }
   .method-item span { font-weight: 700; font-size: clamp(13px, 3.5vw, 15px); flex: 1; }
   .radio-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; display: flex; justify-content: center; align-items: center; }
   .method-item.active .radio-circle { border-color: #003cff; }
@@ -207,7 +185,6 @@
   .wallet-info { flex: 1; font-size: clamp(11px, 3vw, 13px); }
   .wallet-info b { color: red; }
 
-  /* LOADER */
   .loader-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: white; display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 300; }
   .loader { border: 4px solid #f3f3f3; border-top: 4px solid #003cff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 20px; }
   @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -219,7 +196,12 @@
 <div class="app-container" id="app">
   <!-- LOGIN -->
   <div class="screen active" id="screen-login" style="background: white; justify-content: center; align-items: center; padding: 20px;">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" alt="Unico Campania" style="width: 70%; max-width: 220px; margin-bottom: 40px;">
+    <!-- SVG Unico Campania -->
+    <svg width="220" height="70" viewBox="0 0 220 70" style="margin-bottom: 40px;">
+      <text x="10" y="45" font-family="Arial, sans-serif" font-weight="900" font-size="40" fill="#00529B">UNIC<tspan fill="#8CC63F">O</tspan></text>
+      <text x="12" y="60" font-family="Arial, sans-serif" font-weight="700" font-size="12" fill="#00529B" letter-spacing="3">CAMPANIA</text>
+      <rect x="12" y="65" width="180" height="2" fill="#00529B"/>
+    </svg>
     <input type="text" id="user" value="Pasquale loredo" placeholder="Nome e Cognome" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; background: #f9f9f9;">
     <input type="password" id="pass" value="password" placeholder="Password" style="width: 85%; padding: 16px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 16px; background: #f9f9f9;">
     <button onclick="doLogin()" style="width: 85%; padding: 16px; border-radius: 12px; background: var(--primary); color: white; font-weight: 700; font-size: 16px; border: none;">Accedi</button>
@@ -246,7 +228,12 @@
       
       <div class="section-title">Suggeriti per te</div>
       <div class="card" onclick="openReceipt('URB. NAPOLI - ORARIO INTEGRATO', '1.90')">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/AIR_Campania_logo.svg/512px-AIR_Campania_logo.svg.png" class="card-logo" alt="Air Campania">
+        <!-- SVG Air Campania -->
+        <svg width="140" height="35" viewBox="0 0 140 35" class="card-logo">
+          <text x="0" y="20" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#E30613">AIR</text>
+          <text x="38" y="20" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#00529B">CAMPANIA</text>
+          <text x="0" y="32" font-family="Arial, sans-serif" font-size="6" fill="#666">Azienda Regionale Trasporti</text>
+        </svg>
         <h3>AIRCAMPANIA - NA 6 CORSA SINGOLA AZIENDALE</h3>
         <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
         <button class="btn-primary">Acquista</button>
@@ -353,7 +340,11 @@
       </div>
       
       <div class="receipt-card">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" style="height: 30px; margin-bottom: 15px;">
+        <svg width="140" height="45" viewBox="0 0 220 70" style="margin-bottom: 15px;">
+          <text x="10" y="45" font-family="Arial, sans-serif" font-weight="900" font-size="40" fill="#00529B">UNIC<tspan fill="#8CC63F">O</tspan></text>
+          <text x="12" y="60" font-family="Arial, sans-serif" font-weight="700" font-size="12" fill="#00529B" letter-spacing="3">CAMPANIA</text>
+          <rect x="12" y="65" width="180" height="2" fill="#00529B"/>
+        </svg>
         <h3 id="rip-title">URB. NAPOLI - ORARIO INTEGRATO</h3>
         <p>Valido 90 minuti</p>
         <p>Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI. Consente un solo spostamento su ogni linea ferroviaria.</p>
@@ -426,13 +417,21 @@
         </div>
 
         <div class="method-item" onclick="selectMethod('postepay', this)">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/PostePay_logo.svg/512px-PostePay_logo.svg.png" alt="PostePay">
+          <!-- SVG PostePay -->
+          <svg width="40" height="25" viewBox="0 0 100 60" style="margin-right:15px;">
+            <rect width="100" height="60" fill="#ffd600" rx="5"/>
+            <text x="10" y="38" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#003399">postepay</text>
+          </svg>
           <span>PostePay</span>
           <div class="radio-circle"></div>
         </div>
 
         <div class="method-item" onclick="selectMethod('satispay', this)">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Satispay_logo.svg/512px-Satispay_logo.svg.png" alt="Satispay" style="width:30px;">
+          <!-- SVG Satispay -->
+          <svg width="40" height="25" viewBox="0 0 100 60" style="margin-right:15px;">
+            <path d="M 30 20 L 50 10 L 70 20 L 70 40 L 50 50 L 30 40 Z" fill="#E30613"/>
+            <path d="M 40 25 L 50 20 L 60 25 L 60 35 L 50 40 L 40 35 Z" fill="#fff"/>
+          </svg>
           <span>Satispay</span>
           <div class="radio-circle"></div>
         </div>
@@ -452,7 +451,10 @@
   <div class="overlay fullscreen" id="overlay-nexi">
     <div class="app-header" style="background: white;"><div class="back-btn" onclick="closeNexi()">‹</div></div>
     <div class="nexi-container">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Nexi_logo.svg/512px-Nexi_logo.svg.png" class="nexi-logo-img" alt="Nexi">
+      <!-- SVG Nexi -->
+      <svg width="100" height="40" viewBox="0 0 120 40" class="nexi-logo-img">
+        <text x="10" y="30" font-family="Arial, sans-serif" font-weight="900" font-size="32" fill="#2D32AA">nexi</text>
+      </svg>
       <div style="text-align: center; font-size: clamp(13px, 3.5vw, 15px); color: #666; margin-bottom: 30px;">Pagamento sicuro</div>
       
       <div class="card-form">
@@ -486,7 +488,11 @@
       <h1 style="color: white; font-size: clamp(16px, 4vw, 19px);">Ticket attivo</h1>
     </div>
     <div class="ticket-card">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/UnicoCampania_logo.svg/512px-UnicoCampania_logo.svg.png" style="max-width: 130px; margin-bottom: 15px;">
+      <svg width="130" height="45" viewBox="0 0 220 70" style="margin-bottom: 15px;">
+        <text x="10" y="45" font-family="Arial, sans-serif" font-weight="900" font-size="40" fill="#00529B">UNIC<tspan fill="#8CC63F">O</tspan></text>
+        <text x="12" y="60" font-family="Arial, sans-serif" font-weight="700" font-size="12" fill="#00529B" letter-spacing="3">CAMPANIA</text>
+        <rect x="12" y="65" width="180" height="2" fill="#00529B"/>
+      </svg>
       <div style="font-size: clamp(14px, 4vw, 16px); font-weight: 800; margin-bottom: 8px;" id="ov-title">URB. NAPOLI - ORARIO INTEGRATO</div>
       <div style="font-size: clamp(11px, 3vw, 12px); color: #555; line-height: 1.4; margin-bottom: 15px;">
         **Per l'intervista sul Maas4Naples clicca <u>qui</u>** Il titolo è valido 90 minuti a partire dalla attivazione e per un numero illimitato di spostamenti, utilizzando anche più aziende di trasporto, all'interno dell'area urbana di NAPOLI.
@@ -678,7 +684,6 @@
     if (tickets.length === 0) {
       c.innerHTML = `
         <div class="empty-state">
-          <img src="https://i.ibb.co/xKq0QYF/empty-state.png" style="opacity: 0.8;">
           <h3>Non ci sono biglietti disponibili.</h3>
           <p onclick="switchTab('tab-acquista', document.querySelectorAll('.nav-item')[1])">Vai all'acquisto</p>
         </div>
